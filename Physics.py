@@ -378,6 +378,7 @@ class Database:
         return new_table
 
     def writeTable( self, table ):
+        #print("nooooooo")
         """This method stores the contents of the Table class object named table in the database, such
             that it can be perfectly reconstructed by readTable. This method will return the
             autoincremented TABLEID value minus 1 (because we like to start numbering tableID at zero,
@@ -401,6 +402,7 @@ class Database:
             self.conn.commit() 
             ballID = self.cur.lastrowid  
             self.cur.execute("INSERT INTO BallTable (BALLID, TABLEID) VALUES (?, ?)", (ballID, tableID))
+            #print("yesss ")
         self.conn.commit()  
         self.cur.close()
 
@@ -472,6 +474,7 @@ class Database:
         self.conn.commit()
         self.cur.close()
         return shotID
+
 
 
 class Game:

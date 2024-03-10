@@ -378,6 +378,7 @@ class Database:
         return new_table
 
     def writeTable( self, table ):
+
         #print("nooooooo")
         """This method stores the contents of the Table class object named table in the database, such
             that it can be perfectly reconstructed by readTable. This method will return the
@@ -392,6 +393,9 @@ class Database:
         self.conn.commit() 
         tableID = self.cur.lastrowid
         for ball in table:
+            if ball is None or isinstance(ball, (HCushion, VCushion, Hole)):
+                continue  
+            #print("yesss ")
             if isinstance(ball, StillBall):
                 self.cur.execute("""INSERT INTO Ball (BALLNO, XPOS, YPOS) VALUES (?, ?, ?)""",
                                  (ball.obj.still_ball.number, ball.obj.still_ball.pos.x, ball.obj.still_ball.pos.y))  
@@ -402,7 +406,7 @@ class Database:
             self.conn.commit() 
             ballID = self.cur.lastrowid  
             self.cur.execute("INSERT INTO BallTable (BALLID, TABLEID) VALUES (?, ?)", (ballID, tableID))
-            #print("yesss ")
+            
         self.conn.commit()  
         self.cur.close()
 

@@ -252,10 +252,12 @@ class Table( phylib.phylib_table ):
     
     def cueBall(self):
         for ball in self:
-            if ball.obj.rolling_ball.number == 0:
-                return ball
-            elif ball.obj.still_ball.number == 0:
-                return ball
+            if ball.type == phylib.PHYLIB_ROLLING_BALL:
+                if ball.obj.rolling_ball.number == 0:
+                    return ball
+            elif ball.type == phylib.PHYLIB_STILL_BALL:
+                if ball.obj.still_ball.number == 0:
+                    return ball
         return None
 
     # add svg method here
@@ -555,13 +557,13 @@ class Game:
             xpos = cue_ball.obj.still_ball.pos.x
             ypos = cue_ball.obj.still_ball.pos.y
 
-        cue_ball.obj.type = phylib.PHYLIB_ROLLING_BALL
+        cue_ball.type = phylib.PHYLIB_ROLLING_BALL
 
         cue_ball.obj.rolling_ball.pos.x = xpos
         cue_ball.obj.rolling_ball.pos.y = ypos
         cue_ball.obj.rolling_ball.vel.x = xvel
         cue_ball.obj.rolling_ball.vel.y = yvel
-
+        #print("all pos", xpos, ypos, xvel, yvel)
         speed = ((xvel*xvel) + (yvel*yvel)) ** 0.5
         if speed > VEL_EPSILON:
             acceleration_x = (-xvel/speed)* DRAG
@@ -573,10 +575,15 @@ class Game:
 
         cue_ball.obj.number = 0
 
+        max_iterations = 1000 
+        iteration = 0
+
         initial_time = table.time 
-        while True:
+        # while True:
+        while iteration < max_iterations:
             segment = table.segment() 
             if segment is None:
+               # print("none")
                 break  
 
             current_time = table.time 
@@ -591,6 +598,8 @@ class Game:
                 TABLEID = self.db.writeTable(new_table)
                 self.db.tableShotIDS(TABLEID, SHOTID)
             initial_time = current_time 
+            iteration += 1 
+        
 
 
 

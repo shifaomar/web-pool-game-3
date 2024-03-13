@@ -251,9 +251,11 @@ class Table( phylib.phylib_table ):
         return new;
     
     def cueBall(self):
-        for obj in self.objects:
-            if obj.number == 0: 
-                return obj
+        for ball in self:
+            if ball.obj.rolling_ball.number == 0:
+                return ball
+            elif ball.obj.still_ball.number == 0:
+                return ball
         return None
 
     # add svg method here
@@ -264,6 +266,8 @@ class Table( phylib.phylib_table ):
                 result += obj.svg()  
         result += FOOTER
         return result
+
+    
 
 
 class Database:
@@ -462,39 +466,71 @@ class Database:
         self.cur = self.conn.cursor()
         self.cur.execute("INSERT INTO Game (GAMENAME) VALUES (?)", (gameName,))
         gameID = self.cur.lastrowid
-        self.cur.execute("INSERT INTO Player (GAMEID, PLAYERNAME) VALUES (?, ?)", (gameID, player1Name))
-        self.cur.execute("INSERT INTO Player (GAMEID, PLAYERNAME) VALUES (?, ?)", (gameID, player2Name))
+        self.cur.execute("INSERT INTO Player (GAMEID, PLAYERNAME) VALUES (?, ?)", (gameID, Player1Name))
+        self.cur.execute("INSERT INTO Player (GAMEID, PLAYERNAME) VALUES (?, ?)", (gameID, Player2Name))
         self.conn.commit()  
         self.cur.close()
         return gameID
 
-    def newShot(self, gameID, playerID):
+
+    def newShot(self, gameName, playerName):
+        self.cur = self.conn.cursor()
+        self.cur.execute("SELECT GAMEID FROM Game WHERE GAMENAME = ?", (gameName,))
+        gameName_result = self.cur.fetchone()
+
+        if gameName_result:
+            gameID = gameName_result[0]
+
+            self.cur.execute("SELECT PLAYERID FROM Player WHERE PLAYERNAME = ?", (playerName,))
+            playerName_result = self.cur.fetchone()
+
+            if playerName_result:
+                playerID = playerName_result[0]
+
+                self.cur.execute("""
+                    INSERT INTO Shot (GAMEID, PLAYERID)
+                    VALUES (?, ?)
+                """, (gameID, playerID))
+                shotID = self.cur.lastrowid  
+
+                self.conn.commit()
+                self.cur.close()
+
+                return shotID  
+            else:
+                self.cur.close()
+                return None  
+        else:
+            self.cur.close()
+            return None 
+        
+
+    def tableShotIDS(self, TABLEID, SHOTID):
         self.cur = self.conn.cursor()
         self.cur.execute("""
-            INSERT INTO Shot (GAMEID, PLAYERID)
-            VALUES (?, ?)
-        """, (gameID, playerID))
-        shotID = self.cur.lastrowid
-        self.conn.commit()
-        self.cur.close()
-        return shotID
+                INSERT INTO TableShot (TABLEID, SHOTID)
+                VALUES (?, ?)
+            """, (TABLEID, SHOTID))
+        self.conn.commit() 
+        self.cur.close
+
 
 
 
 class Game:
-    def __init__(self, gameID=None, gameName=None, player1Name=None, player2Name=None, table=None):
-        db = Database()
+    def __init__(self, gameID=None, gameName=None, player1Name=None, player2Name=None, ):
+        self.db = Database()
         if gameID is not None:
-            if any([gameName, player1Name, player2Name, table]): 
+            if any([gameName, player1Name, player2Name]): 
                 raise TypeError("Invalid argument")
-            self.con1(gameID, db)
-        elif all([gameName, player1Name, player2Name, table]):
-            self.con2(gameName, player1Name, player2Name, table, db)
+            self.con1(gameID)
+        elif all([gameName, player1Name, player2Name]):
+            self.con2(gameName, player1Name, player2Name)
         else:
             raise TypeError("Invalid argument")
 
-    def con1(self, gameID, db):
-        game_info = db.getGame(gameID)
+    def con1(self, gameID):
+        game_info = self.db.getGame(gameID)
         if game_info:
             self.gameID = gameID
             self.gameName = game_info['gameName']
@@ -502,52 +538,60 @@ class Game:
             self.player2Name = game_info['player2Name']
         
 
-    def con2(self, gameName, player1Name, player2Name, table, db):
-        self.gameID = db.setGame(gameName, player1Name, player2Name)
+    def con2(self, gameName, player1Name, player2Name):
+        
+        self.gameID = self.db.setGame(gameName, player1Name, player2Name)
         self.gameName = gameName
         self.player1Name = player1Name
         self.player2Name = player2Name
-        self.table = table
             
 
     def shoot( self, gameName, playerName, table, xvel, yvel ):
-        self.cur.execute("""
-            SELECT PLAYERID
-            FROM Player
-            WHERE PLAYERNAME = ? AND GAMEID = (
-                SELECT GAMEID
-                FROM Game
-                WHERE GAMENAME = ?
-            )
-        """, (playerName, gameName))
-        playerID = self.cur.fetchone()[0]
-
-        # Add a new entry to the Shot table for the current game and player
-        shotID = self.newShot(table.gameID, playerID)
+       
+        SHOTID = self.db.newShot(gameName, playerName)
         
         cue_ball = table.cueBall()
         if cue_ball:
-            xpos = cue_ball.obj.pos.x
-            ypos = cue_ball.obj.pos.y
+            xpos = cue_ball.obj.still_ball.pos.x
+            ypos = cue_ball.obj.still_ball.pos.y
 
-        cue_ball.obj.type = phylib.ROLLING_BALL
+        cue_ball.obj.type = phylib.PHYLIB_ROLLING_BALL
 
         cue_ball.obj.rolling_ball.pos.x = xpos
         cue_ball.obj.rolling_ball.pos.y = ypos
         cue_ball.obj.rolling_ball.vel.x = xvel
         cue_ball.obj.rolling_ball.vel.y = yvel
 
-        cue_ball.number = 0
-        while True:
-            segment = self.segment()
-            if segment is None:
-                break
+        speed = ((xvel*xvel) + (yvel*yvel)) ** 0.5
+        if speed > VEL_EPSILON:
+            acceleration_x = (-xvel/speed)* DRAG
+            acceleration_y = (-yvel/speed)* DRAG
+        else:
+            acceleration_x, acceleration_y = 0, 0
+        cue_ball.obj.rolling_ball.acc.x = acceleration_x
+        cue_ball.obj.rolling_ball.acc.y = acceleration_y
 
-        segment_length = int((segment.end_time - segment.start_time) / FRAME_INTERVAL)
-        for i in range(segment_length):
-                    new_table = self.roll(segment.start_time + (i * FRAME_INTERVAL))
-                    self.writeTable(new_table)
-                    self.recordTableShot(new_table.tableID, shotID)
+        cue_ball.obj.number = 0
+
+        initial_time = table.time 
+        while True:
+            segment = table.segment() 
+            if segment is None:
+                break  
+
+            current_time = table.time 
+            segment_duration = current_time - initial_time 
+            
+            num_frames = int(segment_duration / FRAME_INTERVAL)
+
+            for i in range(num_frames):
+                frame_time = initial_time + (i * FRAME_INTERVAL)
+                new_table = table.roll(frame_time)
+                new_table.time = initial_time + frame_time
+                TABLEID = self.db.writeTable(new_table)
+                self.db.tableShotIDS(TABLEID, SHOTID)
+            initial_time = current_time 
+
 
 
 

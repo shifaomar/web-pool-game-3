@@ -1,0 +1,156 @@
+Looking for files
+   Found phylib.c
+   Found phylib.h
+   Found makefile
+Compiling
+   export LD_LIBRARY_PATH=/home/socs/workdir/Grading/Repos/A3/ssheik08; clang -Wall -pedantic -std=c99 -c phylib.c -o phylib.o 1>> compile.out 2>> compile.err
+   export LD_LIBRARY_PATH=/home/socs/workdir/Grading/Repos/A3/ssheik08; clang -shared -o libphylib.so phylib.o -lm 1>> compile.out 2>> compile.err
+   export LD_LIBRARY_PATH=/home/socs/workdir/Grading/Repos/A3/ssheik08; cp -n /home/socs/workdir/Grading/TestSuites/A2/Support/phylib.i . 1>> compile.out 2>> compile.err
+   export LD_LIBRARY_PATH=/home/socs/workdir/Grading/Repos/A3/ssheik08; swig -python phylib.i 1>> compile.out 2>> compile.err
+   export LD_LIBRARY_PATH=/home/socs/workdir/Grading/Repos/A3/ssheik08; clang -Wall -pedantic -std=c99 -c phylib_wrap.c -I/usr/include/python3.11 -fPIC -o phylib_wrap.o 1>> compile.out 2>> compile.err
+   export LD_LIBRARY_PATH=/home/socs/workdir/Grading/Repos/A3/ssheik08; clang -Wall -pedantic -std=c99 -shared phylib_wrap.o -L. -L /usr/lib/python3.11 -lpython3.11 -lphylib -o _phylib.so 1>> compile.out 2>> compile.err
+Looking for targets
+   Found libphylib.so
+   Found _phylib.so
+   Found phylib.py
+   Compilation succeeded
+
+Beginning testing
+=================
+
+Test case 01 (Database.__init__ 1)
+Running test01.py
+   Pass!
+
+Test case 02 (Database.createDB 1)
+Running test02.py
+   Run output prints (which it shouldn't):
+   No AUTOINCREMENT in Ball
+
+   Fail!
+
+Test case 03 (Database.readTable 1)
+Running test03.py
+   Pass!
+
+Test case 04 (Database.readTable 2)
+Running test04.py
+   Pass!
+
+Test case 05 (Database.writeTable 1)
+Running test05.py
+   Pass!
+
+Test case 06 (Database.writeTable 2)
+Running test06.py
+   Pass!
+
+Test case 07 (Game.__init__ 1)
+Running test07.py
+   Pass!
+
+Test case 08 (Game.__init__ 2)
+Running test08.py
+   Pass!
+
+Test case 09 (Game.shoot 1)
+Running test09.py
+   Run generated errors:
+   Traceback (most recent call last):
+
+     File "/home/socs/workdir/Grading/Repos/A3/ssheik08/test09.py", line 64, in <module>
+
+       comp( "t[13].obj.rolling_ball.pos.y", 2025.0 );
+
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+     File "/home/socs/workdir/Grading/Repos/A3/ssheik08/test09.py", line 12, in comp
+
+       if abs( eval(item) - val ) > 0.02:
+
+               ^^^^^^^^^^
+
+     File "<string>", line 1, in <module>
+
+   TypeError: 'NoneType' object is not subscriptable
+
+   Fail!
+
+Test case 10 (Game.shoot 2)
+Running test10.py
+   Run generated errors:
+   Traceback (most recent call last):
+
+     File "/home/socs/workdir/Grading/Repos/A3/ssheik08/test10.py", line 19, in <module>
+
+       comp( "t[13].obj.rolling_ball.pos.y", 1881.75 );
+
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+     File "/home/socs/workdir/Grading/Repos/A3/ssheik08/test10.py", line 12, in comp
+
+       if abs( eval(item) - val ) > 10.0:
+
+               ^^^^^^^^^^
+
+     File "<string>", line 1, in <module>
+
+   TypeError: 'NoneType' object is not subscriptable
+
+   Fail!
+
+Test case 11 (Game.shoot 3)
+Running test11.py
+   Run generated errors:
+   Traceback (most recent call last):
+
+     File "/home/socs/workdir/Grading/Repos/A3/ssheik08/test11.py", line 19, in <module>
+
+       comp( "t[13].obj.rolling_ball.pos.y", 1600.0 );
+
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+     File "/home/socs/workdir/Grading/Repos/A3/ssheik08/test11.py", line 12, in comp
+
+       if abs( eval(item) - val ) > 10.0:
+
+               ^^^^^^^^^^
+
+     File "<string>", line 1, in <module>
+
+   TypeError: 'NoneType' object is not subscriptable
+
+   Fail!
+
+Test case 12 (Game.shoot 4)
+Running test12.py
+   Run generated errors:
+   Traceback (most recent call last):
+
+     File "/home/socs/workdir/Grading/Repos/A3/ssheik08/test12.py", line 19, in <module>
+
+       comp( "t[13].obj.rolling_ball.pos.y", 1325.0 );
+
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+     File "/home/socs/workdir/Grading/Repos/A3/ssheik08/test12.py", line 12, in comp
+
+       if abs( eval(item) - val ) > 10.0:
+
+               ^^^^^^^^^^
+
+     File "<string>", line 1, in <module>
+
+   TypeError: 'NoneType' object is not subscriptable
+
+   Fail!
+
+Found makefile
+Correct options
+Comments
+Indentation levels are: ['', '\t', '\t\t', '\t\t\t', '\t\t\t\t', '\t\t\t\t\t', '\t\t\t\t\t\t', '\t\t\t\t\t\t\t', '\t\t\t\t\t\t\t\t', '\t\t\t\t ']
+Code is indented
+Assignment submitted by Shifa <ssheik08@uoguelph.ca>
+   at: Wed Mar 13 08:51:19 2024
+   0 hours late
+   0 points penalty

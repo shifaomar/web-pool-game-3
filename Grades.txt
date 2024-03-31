@@ -1,0 +1,18 @@
+ 1            Database.__init__ 1  1
+ 2            Database.createDB 1  0
+ 3           Database.readTable 1  1
+ 4           Database.readTable 2  1
+ 5          Database.writeTable 1  1
+ 6          Database.writeTable 2  1
+ 7                Game.__init__ 1  1
+ 8                Game.__init__ 2  1
+ 9                   Game.shoot 1  0
+10                   Game.shoot 2  0
+11                   Game.shoot 3  0
+12                   Game.shoot 4  0
+13                       makefile  1
+14            options in makefile  1
+15                       comments  1
+16                    indentation  1
+====================================
+Total:                         11/16
